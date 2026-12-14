@@ -1,0 +1,77 @@
+/// Executive KPIs, time intelligence, and daypart intensity measures for Coffee Shop Sales
+table _Measures
+	lineageTag: bb00bb2a-f2ef-4580-bd9e-2ae9f7b7141d
+
+	/// Sum of gross line-item revenue (transaction_qty * unit_price)
+	measure 'Total Revenue' = SUM(fact_transactions[revenue])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Core KPIs
+		lineageTag: 3d9c84c4-3814-4db2-84a8-a0a76367ba31
+
+	/// Total units served across all POS line items
+	measure 'Total Units Sold' = SUM(fact_transactions[transaction_qty])
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: 7ded44d3-fbed-4c4f-ab60-b3543f3094b8
+
+	/// Count of POS line-item records
+	measure 'Total Transactions' = COUNTROWS(fact_transactions)
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: b55ddfe7-851f-4ab6-bb17-ec51f686ffe7
+
+	/// Prior month revenue using marked date table
+	measure 'Revenue Prior Month' = CALCULATE([Total Revenue], DATEADD(dim_date[date], -1, MONTH))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Time Intelligence
+		lineageTag: afd2f210-8db1-4149-98f9-af219b925157
+
+	/// Alias for Avg Line Value (kept for compatibility with existing visuals)
+	measure 'Avg Transaction Value' = DIVIDE([Total Revenue], [Total Transactions], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Core KPIs
+		lineageTag: 7582b918-8d0b-4ab5-81c6-da0bfde4fad3
+
+	/// Month-over-month revenue percentage change
+	measure 'MoM Revenue Growth %' = DIVIDE([Total Revenue] - [Revenue Prior Month], [Revenue Prior Month], 0)
+		formatString: 0.0%
+		displayFolder: Time Intelligence
+		lineageTag: a3c320c2-57a6-4f60-8c44-f86b688c1588
+
+	/// Revenue generated during Morning Rush (06:00-10:59)
+	measure 'Morning Rush Revenue (06-10)' = CALCULATE([Total Revenue], fact_transactions[daypart] = "Morning Rush (06-10)")
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Daypart Intensity
+		lineageTag: 937ab1e5-50bb-41a5-ada6-50eb6ce738d3
+
+	/// Share of total revenue earned during Morning Rush (06:00-10:59)
+	measure 'Morning Rush Share %' = DIVIDE([Morning Rush Revenue (06-10)], [Total Revenue], 0)
+		formatString: 0.0%
+		displayFolder: Daypart Intensity
+		lineageTag: 3d6ed832-bf86-4154-add9-8d0694f83176
+
+	/// Compact revenue in thousands ($K) for dense matrices and hourly heatmaps
+	measure 'Revenue ($K)' = DIVIDE([Total Revenue], 1000)
+		formatString: \$#,0.0"K";(\$#,0.0"K");\$#,0.0"K"
+		displayFolder: Core KPIs
+		lineageTag: 9f1c2e3a-4b5d-4e8a-9c1d-2b3e4f5a6b7c
+
+	/// Average revenue per POS line item (line-item grain)
+	measure 'Avg Line Value' = DIVIDE([Total Revenue], [Total Transactions], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Core KPIs
+		lineageTag: 8a21c4b2-1e3d-4c5a-9b7a-1c3d5e7f9012
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Column1"})
+				in
+				  #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

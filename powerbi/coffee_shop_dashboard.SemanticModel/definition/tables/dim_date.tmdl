@@ -1,0 +1,119 @@
+table dim_date
+	lineageTag: ce18f236-dc77-482e-9afb-7832b2a61c23
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 8e0183ad-b6cb-4cea-8cc7-8354c05c4ebc
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_key
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: f09fdc4c-4520-48f1-9e79-1a0c4210ca81
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 56093083-c479-4dcc-b5a1-dd71bf5ac41e
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: string
+		lineageTag: 6ba4045a-a5d8-4414-b2a3-5069a307dcf9
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8f5e854-bd9c-484b-88b9-353d546488ab
+		summarizeBy: none
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: fe7ce1ba-9ce7-49da-82c8-dd36648a240a
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 75d0f651-b866-4a2d-93c9-0d33ab3386bb
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_week
+		dataType: string
+		lineageTag: 5a8ae1c0-d452-4591-b69c-436ea2ca0361
+		summarizeBy: none
+		sourceColumn: day_of_week
+		sortByColumn: day_num
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7b0a601c-ddc1-45b5-a162-deb770a39b4e
+		summarizeBy: none
+		sourceColumn: day_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c6cfea97-ea99-4782-9ec9-4c76ec032c71
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\Work\projects\01-coffee-shop-sales-analytics\output\dim_date.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"date", type date}, {"date_key", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month_num", Int64.Type}, {"month_name", type text}, {"year_month", type date}, {"day_of_week", type text}, {"day_num", Int64.Type}, {"is_weekend", type logical}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

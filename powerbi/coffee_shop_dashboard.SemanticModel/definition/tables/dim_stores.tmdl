@@ -1,0 +1,33 @@
+table dim_stores
+	lineageTag: 1445bd4b-7a21-448f-8821-743aa325cc5e
+
+	column store_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 62451a8e-c4ec-400b-a671-9ec7251a52db
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_location
+		dataType: string
+		lineageTag: a234b962-827e-4ce4-bca9-8548d07131d7
+		summarizeBy: none
+		sourceColumn: store_location
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_stores = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\Work\projects\01-coffee-shop-sales-analytics\output\dim_stores.csv"), [Delimiter = ",", Columns = 2, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"store_id", Int64.Type}, {"store_location", type text}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

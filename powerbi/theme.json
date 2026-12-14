@@ -1,0 +1,44 @@
+{
+  "name": "Maven Roasters Executive Coffee Theme",
+  "dataColors": [
+    "#92400E",
+    "#0F766E",
+    "#D97706",
+    "#1E293B",
+    "#B45309",
+    "#64748B",
+    "#0D9488",
+    "#CBD5E1"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#92400E",
+  "good": "#16A34A",
+  "neutral": "#D97706",
+  "bad": "#DC2626",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E2E8F0" } },
+            "radius": 8
+          }
+        ],
+        "title": [
+          {
+            "fontColor": { "solid": { "color": "#0F172A" } },
+            "fontSize": 12
+          }
+        ]
+      }
+    }
+  }
+}

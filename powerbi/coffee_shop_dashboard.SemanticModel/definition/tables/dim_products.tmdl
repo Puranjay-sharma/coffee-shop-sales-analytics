@@ -1,0 +1,59 @@
+table dim_products
+	lineageTag: ee4a1310-b7fa-4eca-a41f-3d07063cefc0
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3bd805fe-3375-4541-8dfa-d500f683ddf5
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category
+		dataType: string
+		lineageTag: b1ee83ea-b385-4443-be53-dab2eca5ace8
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_type
+		dataType: string
+		lineageTag: e9df800d-ddd2-4ad4-b330-3b92a3b49c69
+		summarizeBy: none
+		sourceColumn: product_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_detail
+		dataType: string
+		lineageTag: 750ec20c-5281-45ad-a710-015011f67f6d
+		summarizeBy: none
+		sourceColumn: product_detail
+
+		annotation SummarizationSetBy = Automatic
+
+	column catalog_unit_price
+		dataType: double
+		lineageTag: 5fcaf824-007c-49c0-9350-3fd4e53736d6
+		summarizeBy: none
+		sourceColumn: catalog_unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_products = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\Work\projects\01-coffee-shop-sales-analytics\output\dim_products.csv"), [Delimiter = ",", Columns = 5, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"product_id", Int64.Type}, {"product_category", type text}, {"product_type", type text}, {"product_detail", type text}, {"catalog_unit_price", type number}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

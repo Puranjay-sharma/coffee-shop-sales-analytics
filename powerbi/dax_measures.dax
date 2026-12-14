@@ -1,0 +1,55 @@
+// ============================================================
+// Coffee Shop Sales — Core DAX Measures (_Measures Table)
+// Load star schema from ../output/:
+//   fact_transactions, dim_date, dim_stores, dim_products
+// ============================================================
+
+Total Revenue =
+SUM(fact_transactions[revenue])
+
+Total Units Sold =
+SUM(fact_transactions[transaction_qty])
+
+Total Transactions =
+COUNTROWS(fact_transactions)
+
+// Note: Fact grain is 1 row per POS line item, so Avg Line Value = Avg Transaction Value
+Avg Line Value =
+DIVIDE([Total Revenue], [Total Transactions], 0)
+
+Avg Transaction Value =
+DIVIDE([Total Revenue], [Total Transactions], 0)
+
+Avg Unit Price =
+DIVIDE([Total Revenue], [Total Units Sold], 0)
+
+Revenue Prior Month =
+CALCULATE(
+    [Total Revenue],
+    DATEADD(dim_date[date], -1, MONTH)
+)
+
+MoM Revenue Growth % =
+DIVIDE(
+    [Total Revenue] - [Revenue Prior Month],
+    [Revenue Prior Month],
+    0
+)
+
+Weekend Revenue =
+CALCULATE(
+    [Total Revenue],
+    dim_date[is_weekend] = TRUE()
+)
+
+Weekend Revenue Share % =
+DIVIDE([Weekend Revenue], [Total Revenue], 0)
+
+Morning Rush Revenue (06-10) =
+CALCULATE(
+    [Total Revenue],
+    fact_transactions[daypart] = "Morning Rush (06-10)"
+)
+
+Morning Rush Share % =
+DIVIDE([Morning Rush Revenue (06-10)], [Total Revenue], 0)

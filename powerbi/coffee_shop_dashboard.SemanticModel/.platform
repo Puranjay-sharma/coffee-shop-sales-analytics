@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "coffee_shop_dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "01097071-5634-474a-934d-3e53fb4dbbf2"
+  }
+}

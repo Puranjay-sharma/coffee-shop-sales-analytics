@@ -1,0 +1,127 @@
+table fact_transactions
+	lineageTag: 41715d19-eba1-40d2-9647-45945100781f
+
+	column transaction_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5ea68e3b-9796-4063-a367-036eb87b7488
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d513b57e-1286-4326-89ae-a5d319039b8b
+		summarizeBy: none
+		sourceColumn: transaction_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column transaction_time
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 8e2451a5-bd7f-4bee-b6bd-8e5072101d23
+		summarizeBy: none
+		sourceColumn: transaction_time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column transaction_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 02648098-2010-407b-875f-fb2aafe48370
+		summarizeBy: none
+		sourceColumn: transaction_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column daypart
+		dataType: string
+		lineageTag: bb367005-4390-4f54-955b-a73ed5a77889
+		summarizeBy: none
+		sourceColumn: daypart
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 42bd471f-9231-4706-9934-a11d3cfc13ea
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db87e209-1df8-4eeb-9270-77d414e80d14
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: a72c5e5e-57bb-4acf-8a9b-37bd3af31d88
+		summarizeBy: sum
+		sourceColumn: transaction_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		isHidden
+		lineageTag: fb112d7b-5880-4cfa-a4c5-ae1e34b06a34
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue
+		dataType: double
+		isHidden
+		lineageTag: 0384f112-9e7c-456a-bf72-9695416b6f33
+		summarizeBy: sum
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column date_key
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 5f76d8ea-e0c4-4dbf-aca6-be62d1fc7014
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_transactions = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\Work\projects\01-coffee-shop-sales-analytics\output\fact_transactions.csv"), [Delimiter = ",", Columns = 11, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"transaction_id", Int64.Type}, {"transaction_date", type date}, {"transaction_time", type time}, {"transaction_hour", Int64.Type}, {"daypart", type text}, {"store_id", Int64.Type}, {"product_id", Int64.Type}, {"transaction_qty", Int64.Type}, {"unit_price", type number}, {"revenue", type number}, {"date_key", type date}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+
